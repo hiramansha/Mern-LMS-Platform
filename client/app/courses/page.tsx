@@ -113,6 +113,36 @@ const CATALOG_COURSES: ICourse[] = [
       url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
     },
   },
+  {
+    _id: "demo-system-design",
+    title: "Distributed Systems & High-Scale Architecture",
+    subtitle: "Load balancing, queues, idempotency, sharding, and observability.",
+    category: "Full-Stack",
+    level: "Advanced",
+    price: 69,
+    ratings: 4.9,
+    duration: "15h 00m",
+    lessons: 52,
+    demo: true,
+    thumbnail: {
+      url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",
+    },
+  },
+  {
+    _id: "demo-docker-ci",
+    title: "Docker, Kubernetes & Zero-Downtime CI/CD",
+    subtitle: "Multi-stage builds, health checks, secrets, and rollback strategies.",
+    category: "Backend",
+    level: "Intermediate",
+    price: 45,
+    ratings: 4.7,
+    duration: "9h 50m",
+    lessons: 33,
+    demo: true,
+    thumbnail: {
+      url: "https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?auto=format&fit=crop&w=1200&q=80",
+    },
+  },
 ];
 
 export default function CoursesPage() {
