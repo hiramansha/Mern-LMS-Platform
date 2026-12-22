@@ -1,0 +1,8 @@
+import {Request,Response,NextFunction} from "express";
+import CourseModel from "../models/course.model";
+import {CatchAsyncError} from "../middleware/catchAsyncErrors";
+import ErrorHandler from "../utils/ErrorHandler";
+export const uploadCourse=CatchAsyncError(async(req:Request,res:Response,next:NextFunction)=>{const course=await CourseModel.create(req.body);res.status(201).json({success:true,course});});
+export const getAllCourses=CatchAsyncError(async(req:Request,res:Response,next:NextFunction)=>{const courses=await CourseModel.find().select("-courseData.videoUrl -courseData.suggestion -courseData.questions -courseData.links");res.status(200).json({success:true,courses});});
+export const getSingleCourse=CatchAsyncError(async(req:Request,res:Response,next:NextFunction)=>{const course=await CourseModel.findById(req.params.id).select("-courseData.videoUrl -courseData.suggestion -courseData.questions -courseData.links");if(!course)return next(new ErrorHandler("Course not found",404));res.status(200).json({success:true,course});});
+export const getCourseContent=CatchAsyncError(async(req:Request,res:Response,next:NextFunction)=>{const userCourses=(req as any).user?.courses||[];const exists=userCourses.some((c:any)=>c.courseId===req.params.id);if(!exists)return next(new ErrorHandler("You are not eligible to access this course",403));const course=await CourseModel.findById(req.params.id);if(!course)return next(new ErrorHandler("Course not found",404));res.status(200).json({success:true,content:course.courseData});});
