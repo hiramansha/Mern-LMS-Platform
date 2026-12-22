@@ -5,6 +5,9 @@ import userModel, { IUser } from "../models/user.model";
 import ErrorHandler from "../utils/ErrorHandler";
 import { CatchAsyncError } from "../middleware/catchAsyncErrors";
 import sendMail from "../utils/sendMail";
+import jwt_pkg, { JwtPayload } from "jsonwebtoken";
+import { redis } from "../utils/redis";
+import { accessTokenOptions, refreshTokenOptions, sendToken } from "../utils/jwt";
 
 interface IRegistrationBody {
   name: string;
@@ -87,3 +90,59 @@ export const activateUser = CatchAsyncError(
     });
   }
 );
+
+export const loginUser = CatchAsyncError(
+    async (req: Request, res: Response, next: NextFunction) => {
+      const { email, password } = req.body;
+      if (!email || !password) {
+        return next(new ErrorHandler("Please enter email and password", 400));
+      }
+      const user = await userModel.findOne({ email }).select("+password");
+      if (!user || !(await user.comparePassword(password))) {
+        return next(new ErrorHandler("Invalid email or password", 401));
+      }
+      await sendToken(user, 200, res);
+    }
+  );
+
+  export const logoutUser = CatchAsyncError(
+    async (req: Request, res: Response, next: NextFunction) => {
+      res.cookie("access_token", "", { maxAge: 1 });
+      res.cookie("refresh_token", "", { maxAge: 1 });
+      const userId = (req as any).user?._id;
+      if (userId) {
+        await redis.del(String(userId));
+      }
+      res.status(200).json({ success: true, message: "Logged out successfully" });
+    }
+  );
+
+  export const updateAccessToken = CatchAsyncError(
+    async (req: Request, res: Response, next: NextFunction) => {
+      const refresh_token = req.cookies.refresh_token as string;
+      const decoded = jwt_pkg.verify(
+        refresh_token,
+        process.env.REFRESH_TOKEN as string
+      ) as JwtPayload;
+      if (!decoded?.id) {
+        return next(new ErrorHandler("Could not refresh token", 400));
+      }
+      const session = await redis.get(decoded.id);
+      if (!session) {
+        return next(new ErrorHandler("Please login for access this resource", 401));
+      }
+      const user = JSON.parse(session);
+      const accessToken = jwt_pkg.sign({ id: user._id }, process.env.ACCESS_TOKEN as string, {
+        expiresIn: "5m",
+      });
+      const refreshToken = jwt_pkg.sign({ id: user._id }, process.env.REFRESH_TOKEN as string, {
+        expiresIn: "3d",
+      });
+      (req as any).user = user;
+      res.cookie("access_token", accessToken, accessTokenOptions);
+      res.cookie("refresh_token", refreshToken, refreshTokenOptions);
+      await redis.set(user._id, JSON.stringify(user));
+      res.status(200).json({ success: true, accessToken });
+    }
+  );
+  
