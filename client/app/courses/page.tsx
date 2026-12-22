@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 interface ICourse {
   _id: string;
@@ -235,7 +236,7 @@ export default function CoursesPage() {
   }, [courses, category, query, sortBy]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col  bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
       <Header />
 
       <section className="border-b border-slate-200/80 bg-gradient-to-b from-indigo-50/80 via-white to-white dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950">
@@ -379,6 +380,7 @@ export default function CoursesPage() {
           </div>
         )}
       </main>
+          <Footer />
     </div>
   );
 }
