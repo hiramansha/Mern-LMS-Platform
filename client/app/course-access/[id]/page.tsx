@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Suspense } from "react";
 import { useParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import Header from "@/components/Header";
@@ -145,10 +147,17 @@ function CourseAccessContent() {
   );
 }
 
-export default function CourseAccessPage() {
+function CourseAccessInner() {
   return (
     <Suspense fallback={<div className="p-8 text-sm">Loading...</div>}>
       <CourseAccessContent />
+    </Suspense>
+  );
+}
+export default function CourseAccessPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-sm">Loading...</div>}>
+      <CourseAccessInner />
     </Suspense>
   );
 }
