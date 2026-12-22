@@ -17,12 +17,10 @@ interface ICourse {
 }
 
 const CATEGORIES = ["All", "Frontend", "Backend", "Full-Stack", "AI & Data"];
-const FALLBACK_API_URL =
-  process.env.NEXT_PUBLIC_SERVER_URI ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "https://api.skillforge.demo/v1";
+const API_BASE =
+  process.env.NEXT_PUBLIC_SERVER_URI || process.env.NEXT_PUBLIC_API_URL || "";
 
-const DEMO_COURSES: ICourse[] = [
+const CATALOG_COURSES: ICourse[] = [
   {
     _id: "demo-mern-lms",
     title: "Full-Stack MERN & TypeScript Architecture",
@@ -65,34 +63,35 @@ const DEMO_COURSES: ICourse[] = [
 ];
 
 export default function CoursesPage() {
-  const [courses, setCourses] = useState<ICourse[]>(DEMO_COURSES);
+  const [courses, setCourses] = useState<ICourse[]>(CATALOG_COURSES);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [loading, setLoading] = useState(true);
-  const [usingPreview, setUsingPreview] = useState(true);
 
   useEffect(() => {
     let active = true;
+    if (!API_BASE) {
+      setLoading(false);
+      return;
+    }
+
     (async () => {
       try {
-        const res = await fetch(`${FALLBACK_API_URL.replace(/\/$/, "")}/get-courses`, {
+        const res = await fetch(`${API_BASE.replace(/\/$/, "")}/get-courses`, {
           cache: "no-store",
         });
-        if (!res.ok) throw new Error("API unavailable");
+        if (!res.ok) return;
         const data = await res.json();
         if (active && Array.isArray(data?.courses) && data.courses.length > 0) {
           setCourses(data.courses);
-          setUsingPreview(false);
         }
       } catch {
-        if (active) {
-          setCourses(DEMO_COURSES);
-          setUsingPreview(true);
-        }
+        // Keep curated catalog silently on offline/demo builds
       } finally {
         if (active) setLoading(false);
       }
     })();
+
     return () => {
       active = false;
     };
@@ -100,8 +99,11 @@ export default function CoursesPage() {
 
   const filtered = useMemo(() => {
     return courses.filter((c) => {
-      const okCat = category === "All" || (c.category || "").toLowerCase() === category.toLowerCase();
-      const okQ = !query.trim() || c.title.toLowerCase().includes(query.toLowerCase());
+      const okCat =
+        category === "All" ||
+        (c.category || "").toLowerCase() === category.toLowerCase();
+      const okQ =
+        !query.trim() || c.title.toLowerCase().includes(query.toLowerCase());
       return okCat && okQ;
     });
   }, [courses, category, query]);
@@ -116,7 +118,9 @@ export default function CoursesPage() {
             <span className="inline-flex rounded-full bg-indigo-600/10 px-3 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
               SkillForge Catalog
             </span>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Explore Courses</h1>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Explore Courses
+            </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Structured tracks, hands-on lessons, checkout, and instant classroom access.
             </p>
@@ -150,14 +154,17 @@ export default function CoursesPage() {
             ))}
           </div>
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            {usingPreview ? "Catalog Preview" : "Live API"} · {filtered.length} courses
+            {filtered.length} {filtered.length === 1 ? "course" : "courses"}
           </span>
         </div>
 
         {loading ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="h-72 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+              <div
+                key={i}
+                className="h-72 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800"
+              />
             ))}
           </div>
         ) : (
