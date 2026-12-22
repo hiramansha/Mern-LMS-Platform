@@ -143,6 +143,36 @@ const CATALOG_COURSES: ICourse[] = [
       url: "https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?auto=format&fit=crop&w=1200&q=80",
     },
   },
+  {
+    _id: "demo-design-systems",
+    title: "Tailwind v4 & Component Design Systems",
+    subtitle: "Tokens, dark mode theming, compound patterns, and documentation.",
+    category: "Frontend",
+    level: "Intermediate",
+    price: 29,
+    ratings: 4.8,
+    duration: "7h 40m",
+    lessons: 24,
+    demo: true,
+    thumbnail: {
+      url: "https://images.unsplash.com/photo-1522542550221-31fd19575a2d?auto=format&fit=crop&w=1200&q=80",
+    },
+  },
+  {
+    _id: "demo-ml-ops",
+    title: "Model Evaluation, Vector Search & MLOps",
+    subtitle: "Latency tuning, drift monitoring, batch inference, and cost control.",
+    category: "AI & Data",
+    level: "Advanced",
+    price: 55,
+    ratings: 4.9,
+    duration: "11h 55m",
+    lessons: 39,
+    demo: true,
+    thumbnail: {
+      url: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&q=80",
+    },
+  },
 ];
 
 export default function CoursesPage() {
