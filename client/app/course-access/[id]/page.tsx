@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Header from "@/components/Header";
 import { useGetCourseContentQuery } from "@/redux/features/courses/coursesApi";
 
@@ -11,7 +11,7 @@ interface ILesson {
   description?: string;
 }
 
-export default function CourseAccessPage() {
+function CourseAccessContent() {
   const params = useParams<{ id: string }>();
   const courseId = params?.id ?? "";
   const { data, isLoading, isError, refetch } = useGetCourseContentQuery(courseId, {
@@ -142,5 +142,13 @@ export default function CourseAccessPage() {
         </aside>
       </section>
     </main>
+  );
+}
+
+export default function CourseAccessPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-sm">Loading...</div>}>
+      <CourseAccessContent />
+    </Suspense>
   );
 }
