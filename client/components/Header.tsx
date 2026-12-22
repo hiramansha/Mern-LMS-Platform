@@ -1,3 +1,4 @@
+import ThemeToggle from "./ThemeToggle";
 "use client";
 
 import Link from "next/link";
