@@ -146,3 +146,5 @@ export const loginUser = CatchAsyncError(
     }
   );
   
+export const getUserInfo=CatchAsyncError(async(req:Request,res:Response,next:NextFunction)=>{const id=(req as any).user?._id;const user=await userModel.findById(id);if(!user)return next(new ErrorHandler("User not found",404));res.status(200).json({success:true,user});});
+export const getAllUsersAdmin=CatchAsyncError(async(_req:Request,_res:Response,next:NextFunction)=>{const users=await userModel.find().sort({createdAt:-1});_res.status(200).json({success:true,users});});

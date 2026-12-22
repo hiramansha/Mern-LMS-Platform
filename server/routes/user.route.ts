@@ -1,6 +1,6 @@
 import express from "express";
   import { activateUser, loginUser, logoutUser, registrationUser, updateAccessToken } from "../controllers/user.controller";
-  import { isAuthenticated } from "../middleware/auth";
+  import { authorizeRoles, isAuthenticated } from "../middleware/auth";
 
   const userRouter = express.Router();
 
@@ -10,5 +10,7 @@ import express from "express";
   userRouter.get("/logout", isAuthenticated, logoutUser);
   userRouter.get("/refresh-token", updateAccessToken);
 
-  export default userRouter;
+  userRouter.get("/me",isAuthenticated,getUserInfo);
+userRouter.get("/get-users",isAuthenticated,authorizeRoles("admin"),getAllUsersAdmin);
+export default userRouter;
   

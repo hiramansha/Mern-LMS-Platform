@@ -1,0 +1,6 @@
+"use client";
+import {useEffect,useState} from "react";
+import {io} from "socket.io-client";
+import Header from "@/components/Header";
+import AdminSidebar from "@/components/admin/AdminSidebar";
+export default function AdminDashboardPage(){const [alerts,setAlerts]=useState<Array<{_id?:string;title:string;message:string}>>([]);useEffect(()=>{const s=io(process.env.NEXT_PUBLIC_SOCKET_SERVER_URI||"http://localhost:8000",{transports:["websocket"]});s.on("newNotification",(n)=>setAlerts((prev)=>[n,...prev]));return ()=>{s.disconnect();};},[]);return (<main className="min-h-screen"><Header/><div className="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row gap-6"><AdminSidebar/><section className="flex-1 space-y-4"><h1 className="text-2xl font-bold">Admin Overview</h1><div className="rounded-2xl border p-5 dark:border-slate-800"><h2 className="font-semibold mb-3">Live Notifications ({alerts.length})</h2>{alerts.length===0?<p className="text-sm text-slate-500">Waiting for orders, questions, or reviews...</p>:<ul className="space-y-2">{alerts.map((a,i)=><li key={a._id||i} className="text-sm border-b pb-2 dark:border-slate-800"><strong>{a.title}:</strong> {a.message}</li>)}</ul>}</div></section></div></main>);}
