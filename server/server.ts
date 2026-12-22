@@ -1,16 +1,13 @@
-import { app } from "./app";
-import { v2 as cloudinary } from "cloudinary";
+import http from "http";
+import {Server} from "socket.io";
+import {app} from "./app";
+import {v2 as cloudinary} from "cloudinary";
 import connectDB from "./utils/db";
 require("dotenv").config();
-
-cloudinary.config({
-  cloud_name: process.env.CLOUD_NAME,
-  api_key: process.env.CLOUD_API_KEY,
-  api_secret: process.env.CLOUD_SECRET_KEY,
-});
-
-const PORT = process.env.PORT || 8000;
-app.listen(PORT, () => {
-  console.log(`Server is connected with port ${PORT}`);
-  connectDB();
-});
+cloudinary.config({cloud_name:process.env.CLOUD_NAME,api_key:process.env.CLOUD_API_KEY,api_secret:process.env.CLOUD_SECRET_KEY});
+const server=http.createServer(app);
+const io=new Server(server,{cors:{origin:process.env.ORIGIN||"http://localhost:3000",credentials:true}});
+app.set("io",io);
+io.on("connection",(socket)=>{console.log("Socket connected:",socket.id);socket.on("disconnect",()=>console.log("Socket disconnected:",socket.id));});
+const PORT=process.env.PORT||8000;
+server.listen(PORT,()=>{console.log(`Server is connected with port ${PORT}`);connectDB();});

@@ -23,7 +23,8 @@
     "ioredis": "^6.2.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
-    "nodemailer": "^10.6.10"
+    "nodemailer": "^10.6.10",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
