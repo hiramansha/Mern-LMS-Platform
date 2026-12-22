@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>LMS Activation Email</title>
+  </head>
+  <body style="font-family: Arial, sans-serif; line-height: 1.5; color: #222;">
+    <h2>Welcome to LMS</h2>
+    <p>Hello <%= user.name %>,</p>
+    <p>Use this 4-digit activation code to activate your account:</p>
+    <h1 style="letter-spacing: 6px;"><%= activationCode %></h1>
+    <p>This code expires in 5 minutes.</p>
+  </body>
+</html>
