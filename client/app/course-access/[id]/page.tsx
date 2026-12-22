@@ -1,9 +1,6 @@
 "use client";
-
-
-import { Suspense } from "react";
 import { useParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useState , Suspense } from "react";
 import Header from "@/components/Header";
 import { useGetCourseContentQuery } from "@/redux/features/courses/coursesApi";
 
