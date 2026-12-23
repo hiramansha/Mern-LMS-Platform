@@ -1,6 +1,5 @@
 "use client";
 
-import ThemeToggle from "./ThemeToggle";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useState, useSyncExternalStore } from "react";

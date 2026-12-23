@@ -6,14 +6,23 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { COURSE_DETAILS } from "@/lib/catalog";
 
+function readEnrolledIds(): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem("sf_enrolled") || "[]");
+    return Array.isArray(saved) ? saved.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function MyCoursesPage() {
   const [ids, setIds] = useState<string[]>([]);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("sf_enrolled") || "[]");
-      if (Array.isArray(saved)) setIds(saved);
-    } catch {}
+    const timer = window.setTimeout(() => {
+      setIds(readEnrolledIds());
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const list = COURSE_DETAILS.filter((c) => ids.includes(c.id));

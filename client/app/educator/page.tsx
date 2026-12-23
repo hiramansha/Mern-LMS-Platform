@@ -35,12 +35,15 @@ export default function EducatorStudioPage() {
   const [statusMsg, setStatusMsg] = useState("");
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("sf_educator_courses") || "[]");
-      if (Array.isArray(saved) && saved.length > 0) {
-        setCourses([...saved, ...COURSE_DETAILS]);
-      }
-    } catch {}
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem("sf_educator_courses") || "[]");
+        if (Array.isArray(saved) && saved.length > 0) {
+          setCourses([...saved, ...COURSE_DETAILS]);
+        }
+      } catch {}
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const addLectureRow = () => {
