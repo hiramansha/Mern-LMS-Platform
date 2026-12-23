@@ -33,7 +33,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem("sf_user");
-      if (raw) setUser(JSON.parse(raw));
+      if (raw) { const parsed = JSON.parse(raw); queueMicrotask(() => setUser(parsed)); }
     } catch {
       // ignore storage errors
     }

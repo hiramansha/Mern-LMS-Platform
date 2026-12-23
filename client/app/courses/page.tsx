@@ -185,10 +185,7 @@ export default function CoursesPage() {
 
   useEffect(() => {
     let active = true;
-    if (!API_BASE) {
-      setLoading(false);
-      return;
-    }
+    if (!API_BASE) return;
 
     (async () => {
       try {

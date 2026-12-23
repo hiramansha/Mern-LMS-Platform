@@ -22,7 +22,7 @@ function CourseDetailContent() {
     try {
       const saved = JSON.parse(localStorage.getItem("sf_enrolled") || "[]");
       if (Array.isArray(saved) && saved.includes(course.id)) {
-        setEnrolled(true);
+        queueMicrotask(() => setEnrolled(true));
       }
     } catch {}
   }, [course.id]);
