@@ -1,117 +1,111 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  fetchCatalogCourses,
-  fetchNotifications,
-  fetchOrders,
-  getRoleDashboardRoute,
-  type CourseItem,
-  type NotificationItem,
-  type OrderItem,
-} from "@/lib/lms-api";
+
+const orders = [
+  {
+    course: "Full-Stack MERN & TypeScript Architecture",
+    email: "student@skillforge.dev",
+    amount: "$49",
+    status: "Paid",
+  },
+  {
+    course: "Applied LLM Engineering & RAG Pipelines",
+    email: "learner@skillforge.dev",
+    amount: "$59",
+    status: "Pending",
+  },
+];
 
 export default function AdminDashboardPage() {
-  const [courses, setCourses] = useState<CourseItem[]>([]);
-  const [orders, setOrders] = useState<OrderItem[]>([]);
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([fetchCatalogCourses(), fetchOrders(), fetchNotifications()]).then(
-      ([courseList, orderList, notifList]) => {
-        if (!active) return;
-        setCourses(courseList);
-        setOrders(orderList);
-        setNotifications(notifList);
-        setLoading(false);
-      }
-    );
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  function markRead(id: string) {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    );
-  }
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
-  const revenue = orders
-    .filter((o) => o.status === "Paid")
-    .reduce((sum, o) => sum + o.amount, 0);
-
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10 space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
-          <p className="text-sm opacity-75">
-            {courses.length} courses · ${revenue} paid revenue · {unreadCount} unread alerts
-          </p>
+    <main className="min-h-screen bg-slate-950 text-slate-100 px-4 py-10">
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
+              SkillForge LMS
+            </p>
+            <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+            <p className="text-sm text-slate-400">
+              4 courses · $49 paid revenue · 1 unread alerts
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-sm">
+            <Link
+              href="/courses"
+              className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 hover:border-indigo-400"
+            >
+              Catalog
+            </Link>
+            <Link
+              href="/dashboard/student"
+              className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 hover:border-indigo-400"
+            >
+              Student
+            </Link>
+            <Link
+              href="/dashboard/instructor"
+              className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 hover:border-indigo-400"
+            >
+              Instructor
+            </Link>
+            <Link
+              href="/admin/create-course"
+              className="rounded-xl bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-500"
+            >
+              Create Course
+            </Link>
+          </div>
         </div>
-        <div className="flex gap-3 text-sm">
-          <Link href="/courses" className="underline">Catalog</Link>
-          <Link href={getRoleDashboardRoute("student")} className="underline">Student</Link>
-          <Link href={getRoleDashboardRoute("instructor")} className="underline">Instructor</Link>
-        </div>
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Orders</h2>
+          <div className="space-y-3">
+            {orders.map((order) => (
+              <div
+                key={order.email}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-4"
+              >
+                <div>
+                  <p className="font-medium text-slate-100">{order.course}</p>
+                  <p className="text-sm text-slate-400">{order.email}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold text-slate-100">{order.amount}</p>
+                  <span
+                    className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                      order.status === "Paid"
+                        ? "bg-emerald-500/15 text-emerald-300"
+                        : "bg-amber-500/15 text-amber-300"
+                    }`}
+                  >
+                    {order.status}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Notifications (1 unread)</h2>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+              <p className="text-sm text-slate-200">
+                4 urgent Q&amp;A threads waiting for instructor reply
+              </p>
+              <button
+                type="button"
+                className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-400"
+              >
+                Mark read
+              </button>
+            </div>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-sm text-slate-300">
+              New enrollment on Next.js App Router &amp; Accessible UI Systems
+            </div>
+          </div>
+        </section>
       </div>
-
-      {loading ? (
-        <p className="text-sm opacity-75">Loading admin telemetry...</p>
-      ) : (
-        <>
-          <section className="space-y-3">
-            <h2 className="text-lg font-medium">Orders</h2>
-            <div className="grid gap-3">
-              {orders.map((order) => (
-                <div
-                  key={order.id}
-                  className="flex flex-wrap items-center justify-between rounded border p-4 text-sm"
-                >
-                  <div>
-                    <p className="font-medium">{order.courseTitle}</p>
-                    <p className="text-xs opacity-75">{order.studentEmail}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-medium">${order.amount}</p>
-                    <p className="text-xs opacity-75">{order.status}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-lg font-medium">Notifications ({unreadCount} unread)</h2>
-            <div className="grid gap-3">
-              {notifications.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between rounded border p-4 text-sm"
-                >
-                  <p className={item.read ? "opacity-70" : "font-medium"}>
-                    {item.message}
-                  </p>
-                  {!item.read && (
-                    <button
-                      type="button"
-                      onClick={() => markRead(item.id)}
-                      className="rounded border px-3 py-1 text-xs"
-                    >
-                      Mark read
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        </>
-      )}
     </main>
   );
 }
